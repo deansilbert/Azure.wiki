@@ -1,3 +1,8 @@
+# Availability
+When you’re deploying an application, a service, or any IT resources, it’s important the resources are available when needed. With high availability, this focuses on ensuring maximum availability, regardless of disruptions or events that may occur.
+
+When architecting a cloud solution, it is important to account for service availability guarantees. Azure SLAs is the formal agreement between the Microsoft Service Provider and Customer for Azure uptime guarantees.
+
 # Demystifying Azure SLAs and Uptime Percentages
 When it comes to cloud reliability, SLAs and uptime percentages are more than just technical jargon—they're the foundation of trust between cloud providers and businesses. Azure’s SLAs set clear expectations for service availability, helping organizations plan for resilience and continuity.
 
