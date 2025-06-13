@@ -145,4 +145,102 @@ Consider the fictious Tailwind Traders company. Here is a solution for determini
 * Consider using Azure policy to apply tags and enforce tagging rules and conventions. Resource tagging is only effective if used consistently across an organization. You can use Azure policy to require that certain tags be added to new resources as they're created. You can also define rules that reapply tags when deleted.
 * Consider which resources require tagging. Keep in mind that you don't need to enforce that a specific tag is present on all Tailwind Traders resources. You might decide that only mission-critical resources have the Impact tag. All nontagged resources would then not be considered as mission critical.
 
+# Design for Azure Policy
+
+[Azure Policy](https://azure.microsoft.com/services/azure-policy) is a service in Azure that enables you to create, assign, and manage policies to control or audit your resources. These policies enforce different rules over your resource configurations so the configurations stay compliant with corporate standards.
+
+Consider these characteristics of Azure Policy when planning the governance strategy:
+* Azure Policy lets you define both individual policies and groups of related policies, called initiatives. Azure Policy comes with many [built-in policy](https://learn.microsoft.com/en-us/azure/governance/policy/samples/built-in-policies) and [initiative](https://learn.microsoft.com/en-us/azure/governance/policy/samples/built-in-initiatives) definitions.
+* Azure policies are inherited down the hierarchy.
+* You can scope and enforce Azure policies at different levels in the organizational hierarchy.
+* Azure Policy evaluates all resources in Azure and Arc-enabled resources (specific resource types that are hosted outside of Azure).
+* Azure Policy highlights resources that aren't compliant with the current policies.
+* Use Azure Policy to prevent noncompliant resources from being created, and automatically remediate noncompliant resources.
+* Azure Policy integrates with Azure Pipelines by applying predeployment and post-deployment policies.
+
+## Things to consider when using Azure Policy
+
+* Consider using the Azure Policy compliance dashboard. Use the Azure Policy compliance dashboard to analyze the overall state of the environment. The dashboard offers an aggregated view where you can drill down to see Tailwind Traders policies for each resource and level. The tool provides bulk remediation for existing resources and automatic remediation for new resources, to resolve issues rapidly and effectively.
+* Consider when Azure Policy evaluates resources. Plan for how Azure Policy evaluates your Tailwind Traders resources at specific times. Understand when and how evaluations are triggered. There might be a delay in identifying noncompliant resources. The following events or times trigger an evaluation: A resource is created, deleted, or updated in scope with a policy assignment; A policy or an initiative is newly assigned to a scope; An assigned policy or initiative for a scope is updated; The standard compliance evaluation cycle (occurs once every 24 hours).
+* Consider how to handle a noncompliant resource. Determine how you're going to handle noncompliant resources for Tailwind Traders. An organization can have a different way of handling noncompliance depending on the resource. Here are some examples: Deny changes to the resource; Log changes to the resource; Alter the resource before or after the change; Deploy related compliant resources.
+* Consider when to automatically remediate noncompliant resources. Decide if you want Azure Policy to do automatic remediation for noncompliant resources. Remediation is especially useful in resource tagging. Azure Policy can tag resources and reapply tags that are removed. You can use Azure Policy to ensure all resources in a certain resource group are tagged with a specific tag like Location to identify the region.
+* Consider how Azure Policy is different from role-based access control (RBAC). It's important to understand that Azure Policy and Azure RBAC are different. For your Tailwind Traders strategy, Azure RBAC and Azure Policy should be used together to achieve full scope control. You use Azure Policy to ensure the resource state is compliant with the organization's business rules. Compliance doesn't depend on who made the change or who has permission to make changes. Azure Policy evaluates the state of a resource, and acts to ensure the resource stays compliant. You implement Azure RBAC to focus on user actions at different scopes. Azure RBAC manages who can access Azure resources, what they can do with those resources, and what areas they can access. If actions need to be controlled, use Azure RBAC. If a user has access to complete an action, but the result is a noncompliant resource, Azure Policy still blocks the action.
+
+## Design for Role-Based Access Control (RBAC)
+[Azure RBAC](https://learn.microsoft.com/en-us/azure/role-based-access-control/overview) allows you to grant access to Azure resources that you control. Azure RBAC evaluates each request for access and determines if access should be blocked, not allowed, or allowed.
+
+![](https://learn.microsoft.com/en-us/training/wwl-azure/design-governance/media/role-based-access-control-flowchart.png)
+
+RBAC is an allow model. An allow model means when a user is assigned a specific role, Azure RBAC allows the user to perform the actions associated with that role. A role assignment could grant a user read permissions to a resource group. To have write permissions, the role would need to explicitly allow write access.
+
+### Azure RBAC Scenarios
+Here are some scenarios you can implement with Azure RBAC:
+* Allow one user to manage virtual machines in a subscription, and allow another user to manage virtual networks.
+* Allow members of a database administrator group to manage SQL databases in a subscription.
+* Allow a user to manage all resources in a resource group, such as virtual machines, websites, and subnets.
+* Allow an application to access all resources in a resource group.
+
+### Azure RBAC Considerations
+Now consider how to integrate Azure RBAC to control user privileges and resource access.
+
+* Consider the highest scope level for each requirement. Your first step is to accurately define each role definition and its permissions. Next, assign the roles to specific users, groups, and service principles. Lastly, scope the roles to management groups, subscriptions, resource groups, and resources. Assign each role at the highest scope level that meets the requirements.
+
+![](https://learn.microsoft.com/en-us/training/wwl-azure/design-governance/media/role-definition-assignment-scope.png)
+
+* Consider the access needs for each user. As you plan your access control strategy, it's a best practice to grant users the least privilege they need to get their work done. This method makes it easier to separate team member responsibilities. By limiting roles and scopes, you limit what resources are at risk if a security principle is ever compromised. You can create a diagram like the following example to help plan your Azure RBAC roles for Tailwind Traders.
+
+![](https://learn.microsoft.com/en-us/training/wwl-azure/design-governance/media/scope-role-matrix.png)
+
+* Consider assigning roles to groups, and not users. To make role assignments more manageable, avoid assigning roles directly to users. Instead, assign roles to groups. Assigning roles to groups helps minimize the number of role assignments.
+
+* Consider when to use Azure policies. [Azure policies](https://learn.microsoft.com/en-us/azure/governance/policy/overview) are used to focus on resource properties. During deployment, an Azure policy can be used to ensure users can deploy only certain virtual machines in a resource group. By using a combination of Azure policies and Azure RBAC, you can provide effective access control in your solutions. 
+
+* Consider when to create a custom role. Sometimes, the built-in roles don't grant the precise level of access you need. [Custom roles](https://learn.microsoft.com/en-us/azure/role-based-access-control/custom-roles) allow you to define roles that meet the specific needs of your organization. Custom roles can be shared between subscriptions that trust the same Microsoft Entra ID.
+
+* Consider how to resolve overlapping role assignments. Azure RBAC is an additive model, so your effective permissions are the sum of your role assignments. Consider a user is granted the Contributor role at the subscription scope and the Reader role on a resource group. The sum of the Contributor permissions and the Reader permissions is effectively the Contributor role for the subscription. Therefore, in this case, the Reader role assignment has no impact.
+
+## Design for Azure Landing Zones
+An [Azure landing zone](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/) provides an infrastructure environment for hosting your workloads. Landing zones ensure key foundational principles are put in place before you deploy services.
+
+To use an analogy, shared city utilities like water, gas, and electricity are available to new homes before they're built. In the same manner, the network, identity and access management, policies, and monitoring configuration for landing zones must be ready before you try to deploy. These "utilities" for landing zones need to be active and ready to help streamline the application migration process.
+
+### Azure Landing Zones Considerations
+* Landing zones are management groups and subscriptions that are designed to scale according to business needs and priorities.
+
+The following diagram shows landing zones for SAP, Corporate, and Online applications.
+
+![](https://learn.microsoft.com/en-us/training/wwl-azure/design-governance/media/landing-zones.png)
+
+* Azure policies are associated with landing zones to ensure continued compliance with the organization platform.
+
+* Landing zones are pre-provisioned through code.
+
+* A landing zone can be scoped to support application migrations and development to scale across the organization's full IT portfolio.
+
+* The Azure landing zone accelerator can be deployed into the same Microsoft Entra tenant for an existing Azure architecture. The accelerator is an Azure-portal-based deployment.
+
+### Azure Landing Zones Considerations for Scaling Your Design
+* Consider including landing zones in your design. Include landing zones in your overall Azure infrastructure design. You can use subscriptions as a unit of management and scale aligned with business needs and priorities. Apply Azure Policy to provide guardrails and ensure continued compliance with your organization's platform, along with the applications that are deployed onto it.
+
+* Consider creating landing zones through code. Implement landing zones that are pre-provisioned through code. As your situation changes, you should expect to refactor the code. Use an iterative approach that maximizes learning opportunities and minimizes time to business success. You can minimize refactoring by having a central IT team to review both short term and long-term scenarios.
+
+* Consider using the [Azure landing zone accelerator](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/#azure-landing-zone-accelerator). Use the accelerator to provide a full implementation of the conceptual architecture, along with opinionated configurations for key components like management groups and policies.
+
+* Consider focusing on your applications. Focus on application-centric migrations and development rather than pure infrastructure lift-and-shift migrations, such as moving virtual machines.
+
+* Consider Azure-native design and aligning with the platform. Favor using Azure-native platform services and capabilities, when possible. It's crucial to align with the Azure platform roadmap to ensure that new capabilities are made available within customer environments.
+
+* Consider scoping for both migrations and green field situations. Scope the landing zone to support application migrations and green field development at scale in Azure. This expansion allows for a design that can scale across your organization's complete IT portfolio, which looks well beyond a short-term cloud-adoption plan.
+
+* Consider [transitioning existing architectures to Azure landing zones](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/enterprise-scale/transition). Take advantage of landing zones for existing Azure architecture. Deploy the Azure landing zone accelerator into the same Microsoft Entra tenant in parallel with the current environment. You can create a new management group structure that doesn't affect the existing environment.
+
+
+
+
+
+
+
+
+
+
 
